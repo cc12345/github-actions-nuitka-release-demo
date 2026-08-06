@@ -1,0 +1,82 @@
+name: Build and release Nuitka demo
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build Linux ${{ matrix.architecture }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            architecture: x64
+          - runner: ubuntu-24.04-arm
+            architecture: arm64
+    runs-on: ${{ matrix.runner }}
+
+    steps:
+      - name: Check out the tagged source
+        uses: actions/checkout@v4
+
+      - name: Create the Conda build environment
+        uses: conda-incubator/setup-miniconda@v3
+        with:
+          activate-environment: nuitka-release-demo
+          auto-activate-base: false
+          environment-file: environment.yml
+          miniforge-version: latest
+
+      - name: Show the native build environment
+        shell: bash -el {0}
+        run: |
+          uname -a
+          conda info
+          python --version
+          python -m nuitka --version
+
+      - name: Test source package
+        shell: bash -el {0}
+        run: python -m pytest
+
+      - name: Build and run native executable
+        shell: bash -el {0}
+        run: python build.py --version "${{ github.ref_name }}"
+
+      - name: Upload verified release files
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-${{ matrix.architecture }}
+          if-no-files-found: error
+          path: |
+            dist/*.tar.gz
+            dist/*.tar.gz.sha256
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Download verified native assets
+        uses: actions/download-artifact@v4
+        with:
+          pattern: linux-*
+          merge-multiple: true
+          path: release-assets
+
+      - name: Verify release checksums
+        working-directory: release-assets
+        run: sha256sum --check *.sha256
+
+      - name: Create release and upload assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" release-assets/* --title "$TAG" --generate-notes

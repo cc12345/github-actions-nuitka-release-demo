@@ -1,0 +1,9 @@
+name: nuitka-release-demo
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - pytest>=8.0
+  - pip:
+      - Nuitka>=2.6,<3
