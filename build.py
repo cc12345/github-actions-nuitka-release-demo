@@ -131,8 +131,11 @@ def build(version: str, output_dir: Path) -> tuple[Path, Path]:
                 sys.executable,
                 "-m",
                 "nuitka",
-                "--onefile",
-                "--output-dir=" + str(build_dir),
+            "--onefile",
+            # Conda-forge static libpython can be incompatible with the
+            # system linker on GitHub-hosted Linux runners.
+            "--static-libpython=no",
+            "--output-dir=" + str(build_dir),
                 "--output-filename=" + str(target),
                 "--assume-yes-for-downloads",
                 "--include-package=" + PACKAGE,

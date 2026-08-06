@@ -77,9 +77,11 @@ The workflow and evaluator are implemented in the repository. Completion
 evidence will be added here after the `v1.0.0` workflow run and
 `evaluations/verify_release.py` both pass.
 
-The first online run found a reproducible Conda-specific prerequisite: Nuitka
-on both Linux runners required `libpython-static`. The dependency has been
-added to `environment.yml` before the final tag run.
+The first online run found a reproducible Conda-specific issue: Nuitka's
+static Python linkage first required `libpython-static`, then failed to link
+that library with the GitHub runner's GCC 13 because of
+`__warn_memset_zero_len`. The build now uses Nuitka's
+`--static-libpython=no` option, avoiding the incompatible static-link path.
 
 ## Reproduction Commands
 
