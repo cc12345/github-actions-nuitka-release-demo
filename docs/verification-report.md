@@ -83,6 +83,12 @@ that library with the GitHub runner's GCC 13 because of
 `__warn_memset_zero_len`. The build now uses Nuitka's
 `--static-libpython=no` option, avoiding the incompatible static-link path.
 
+The subsequent native x64 and ARM64 builds, binary executions, artifact
+uploads, and checksum verification all passed. The first release attempt then
+found that its job does not check out source, so GitHub CLI could not infer a
+repository. The release command now receives the explicit GitHub repository
+name.
+
 ## Reproduction Commands
 
 ```bash
