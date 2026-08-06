@@ -93,6 +93,12 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def archive_paths(target: Path) -> tuple[Path, Path]:
+    """Return archive paths without treating dots in a version as suffixes."""
+    archive = Path(f"{target}.tar.gz")
+    return archive, Path(f"{archive}.sha256")
+
+
 def build(version: str, output_dir: Path) -> tuple[Path, Path]:
     """Compile, execute, package, and checksum one native release asset.
 
@@ -141,10 +147,9 @@ def build(version: str, output_dir: Path) -> tuple[Path, Path]:
         if SUCCESS_MARKER not in completed.stdout:
             raise RuntimeError("Compiled executable did not emit its success marker")
 
-        archive = Path(f"{target}.tar.gz")
+        archive, checksum = archive_paths(target)
         with tarfile.open(archive, "w:gz") as tar:
             tar.add(target, arcname=target.name)
-        checksum = Path(f"{archive}.sha256")
         checksum.write_text(f"{sha256(archive)}  {archive.name}\n", encoding="utf-8")
         print(f"Built release asset: {archive}")
         print(f"Built checksum: {checksum}")

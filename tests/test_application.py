@@ -33,3 +33,12 @@ def test_normalized_release_identifiers_are_supported() -> None:
 
     assert build.normalized_os() in {"linux", "macos", "windows"}
     assert build.normalized_architecture() in {"x64", "arm64"}
+
+
+def test_archive_names_preserve_all_version_components() -> None:
+    sys.path.insert(0, str(ROOT))
+    import build
+
+    archive, checksum = build.archive_paths(Path("dist/hello-nuitka-linux-x64-v1.0.0"))
+    assert archive.name == "hello-nuitka-linux-x64-v1.0.0.tar.gz"
+    assert checksum.name == "hello-nuitka-linux-x64-v1.0.0.tar.gz.sha256"

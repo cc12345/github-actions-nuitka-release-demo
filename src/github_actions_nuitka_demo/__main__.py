@@ -35,7 +35,7 @@ def main() -> int:
         "application": "github-actions-nuitka-release-demo",
         "build": BUILD_INFO,
         "runtime": runtime_info(),
-        "version": __version__,
+        "version": BUILD_INFO.get("version", __version__),
     }
     print("HELLO_NUITKA_RELEASE_DEMO_OK")
     print(json.dumps(report, indent=2, sort_keys=True))
