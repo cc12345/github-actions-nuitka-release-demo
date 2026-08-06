@@ -46,6 +46,23 @@ named `v1.0.0` assets are considered release candidates.
 
 ## GitHub Actions Validation
 
+**Current status: blocked before workflow push.** The public repository
+`cc12345/github-actions-nuitka-release-demo` was created successfully, but
+the authenticated GitHub OAuth token has `repo` but not `workflow` scope.
+GitHub correctly rejects a push that creates or updates files under
+`.github/workflows/`. A device authorization request for the additional
+`workflow` scope requires interactive approval by the GitHub account owner;
+no remote source, tag, workflow run, or Release asset has been published.
+
+After that approval, resume with:
+
+```bash
+gh auth refresh -h github.com -s workflow
+git push origin main
+git tag -a v1.0.0 -m "Release v1.0.0"
+git push origin v1.0.0
+```
+
 The planned online acceptance chain is:
 
 ```text
