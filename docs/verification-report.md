@@ -46,24 +46,12 @@ named `v1.0.0` assets are considered release candidates.
 
 ## GitHub Actions Validation
 
-**Current status: blocked before workflow push.** The public repository
-`cc12345/github-actions-nuitka-release-demo` was created successfully, but
-the authenticated GitHub OAuth token has `repo` but not `workflow` scope.
-GitHub correctly rejects a push that creates or updates files under
-`.github/workflows/`. A device authorization request for the additional
-`workflow` scope requires interactive approval by the GitHub account owner;
-no remote source, tag, workflow run, or Release asset has been published.
+**Final status: passed.** The public repository is
+`https://github.com/cc12345/github-actions-nuitka-release-demo`, and the
+authenticated token was granted the required `workflow` scope before source
+and tag publication.
 
-After that approval, resume with:
-
-```bash
-gh auth refresh -h github.com -s workflow
-git push origin main
-git tag -a v1.0.0 -m "Release v1.0.0"
-git push origin v1.0.0
-```
-
-The planned online acceptance chain is:
+The executed online acceptance chain was:
 
 ```text
 push v1.0.0
@@ -73,9 +61,22 @@ push v1.0.0
   -> local release metadata, archive, checksum, and ELF inspection
 ```
 
-The workflow and evaluator are implemented in the repository. Completion
-evidence will be added here after the `v1.0.0` workflow run and
-`evaluations/verify_release.py` both pass.
+The successful workflow was [run 31071604219](https://github.com/cc12345/github-actions-nuitka-release-demo/actions/runs/31071604219).
+Both native build jobs passed their source tests, Nuitka compilation, native
+binary execution, and artifact upload. The release job verified the checksums
+and published [Release v1.0.0](https://github.com/cc12345/github-actions-nuitka-release-demo/releases/tag/v1.0.0).
+
+The published assets are:
+
+1. `hello-nuitka-linux-x64-v1.0.0.tar.gz`
+2. `hello-nuitka-linux-x64-v1.0.0.tar.gz.sha256`
+3. `hello-nuitka-linux-arm64-v1.0.0.tar.gz`
+4. `hello-nuitka-linux-arm64-v1.0.0.tar.gz.sha256`
+
+The independent local evaluator downloaded all four assets, verified their
+SHA-256 values, and found one ELF executable in each archive. The x64 asset is
+an `ELF 64-bit ... x86-64` executable and the ARM64 asset is an
+`ELF 64-bit ... ARM aarch64` executable.
 
 The first online run found a reproducible Conda-specific issue: Nuitka's
 static Python linkage first required `libpython-static`, then failed to link
