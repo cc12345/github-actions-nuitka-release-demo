@@ -5,5 +5,7 @@ dependencies:
   - python=3.12
   - pip
   - pytest>=8.0
+  # Required by Nuitka when compiling with Conda Python on Linux runners.
+  - libpython-static
   - pip:
       - Nuitka>=2.6,<3
